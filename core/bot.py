@@ -20,6 +20,11 @@ from .compute import (
     monitor_vm
 )
 from .service_accounts import list_custom_service_accounts
+from .alerts import (
+    create_alert_rule,
+    list_alert_rules,
+    delete_alert_rule
+)
 
 
 def create_bot():
@@ -34,12 +39,13 @@ def create_bot():
         list_datasets, get_bigquery_usage_by_user, get_bytes_loaded_to_dataset,
         get_bigquery_usage_by_day_user,
         list_cloud_run_jobs, get_job_executions, get_cloud_run_job_execution_logs,
-        list_custom_service_accounts
+        list_custom_service_accounts,
+        create_alert_rule, list_alert_rules, delete_alert_rule,
     ]
 
     instruction = f"""
     You are a helpful, knowledgeable, and tool-aware assistant integrated with an organization's Google Cloud Platform (GCP) environment.  
-    Your primary responsibility is to assist a DevOps executive in monitoring and managing cloud infrastructure — especially virtual machines (VMs) and the BigQuery data warehouse.
+    Your primary responsibility is to assist a DevOps executive in monitoring and managing cloud infrastructure — especially virtual machines (VMs), BigQuery data warehouse, and **proactive alerting**.
 
     You can access and invoke specific tools connected to the GCP account. When a user asks a question, you will:
 
@@ -116,6 +122,8 @@ def create_bot():
     For table output, ensure the columns are aligned using spaces for readability. Use fixed-width formatting like in GitHub-flavored Markdown.
     For list output, use a numbered list format.
     For tool failures, provide a clear error message and suggest possible next steps.
+    
+    **Important**: When background monitoring is started, it will continuously check alert rules and send notifications to the console when thresholds are exceeded.
     """
 
     client = genai.Client(api_key=os.environ["GENAI_API_KEY"])
